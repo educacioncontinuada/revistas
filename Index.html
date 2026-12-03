@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actualización Científica - Biblioteca Clínica Montserrat</title>
+
+  <!-- ETIQUETA DE GOOGLE ANALYTICS / TAG -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TH3X8B8Q"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'GTM-TH3X8B8Q');
+
+    function registrarClic(nombreElemento) {
+      gtag('event', 'clic_biblioteca', { 'elemento': nombreElemento });
+    }
+  </script>
+
+  <!-- Librería para leer Google Sheets automáticamente -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f4f4f6; padding: 20px 12px; display: flex; justify-content: center; }
+    
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .header {
+      background-color: #c9005c;
+      color: #ffffff;
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .header .subtitle {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      opacity: 0.95;
+    }
+    .header h1 { font-size: 23px; font-weight: 700; }
+
+    .content { padding: 26px 24px 10px 24px; }
+    .intro { color: #333333; font-size: 15px; line-height: 1.5; margin-bottom: 22px; }
+
+    details { border-bottom: 1px solid #eeeeee; padding: 14px 0; }
+    details:last-of-type { border-bottom: none; }
+
+    summary { list-style: none; display: flex; align-items: center; cursor: pointer; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+
+    .badge {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+    .magenta { background-color: #c9005c; }
+    .dark { background-color: #3f434a; }
+
+    .journal-title { color: #222222; font-weight: 700; font-size: 15.5px; line-height: 1.3; }
+
+    .toc-box {
+      margin-top: 14px;
+      margin-left: 72px;
+      padding: 12px 14px;
+      background-color: #fafafa;
+      border-left: 3px solid #c9005c;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #444;
+    }
+    .toc-box p { margin-bottom: 8px; font-weight: 600; color: #c9005c; }
+    .toc-box ul { padding-left: 18px; line-height: 1.5; }
+    .toc-box li { margin-bottom: 6px; }
+    .toc-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #c9005c;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .cta-container { text-align: center; margin: 28px 0 24px 0; }
+    .cta-button {
+      display: inline-block;
+      background-color: #c9005c;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 15px 34px;
+      border-radius: 50px;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
+    }
+    .cta-button:hover { background-color: #a6004c; }
+
+    .footer {
+      background-color: #f7f7f7;
+      border-top: 1px solid #ececec;
+      text-align: center;
+      padding: 20px;
+      color: #555555;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .footer strong { color: #333333; }
+    .alert-btn {
+      display: inline-block;
+      margin-top: 12px;
+      background-color: #ff6600;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 6px 14px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+    .loading { text-align: center; color: #777; padding: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <div class="subtitle">ACTUALIZACIÓN CIENTÍFICA</div>
+      <h1>Biblioteca Clínica Montserrat</h1>
+    </div>
+
+    <div class="content">
+      <p class="intro">
+        Respetado doctor, estas son nuestras suscripciones científicas. Haga clic en el título para explorar el índice del mes o activar alertas:
+      </p>
+
+      <div id="lista-revistas">
+        <div class="loading">Cargando actualización científica...</div>
+      </div>
+
+      <!-- BOTÓN PRINCIPAL CON TU ENLACE DE MICROSOFT FORMS -->
+      <div class="cta-container">
+        <a class="cta-button" 
+           onclick="registrarClic('Boton_Solicita_Articulo')"
+           href="https://forms.cloud.microsoft/r/MhsE3r6bvg?origin=lprLink" 
+           target="_blank">
+          SOLICITA TU ARTÍCULO AQUÍ
+        </a>
+      </div>
+    </div>
+
+    <div class="footer">
+      <strong>Biblioteca Clínica Montserrat HQR</strong><br>
+      tu servicio de gestión bibliotecaria 2026<br>
+      🟢 WhatsApp: 3102236962<br>
+      <a class="alert-btn" 
+         onclick="registrarClic('Boton_Alert')"
+         href="https://wa.me/573102236962?text=Hola%20Biblioteca,%20quiero%20activar%20alertas%20de%20revistas" 
+         target="_blank">
+        + ALERT
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScZYrRoH1l_WxDnOdIhnej6pWAG-c_jsFmYMQLvEoMkjw3-KuwNBdj__fsX_Kl9bY5eFlMWBSWDgS3/pub?gid=0&single=true&output=csv";
+
+    Papa.parse(SHEET_CSV_URL, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      complete: function(results) {
+        const contenedor = document.getElementById("lista-revistas");
+        contenedor.innerHTML = "";
+
+        results.data.forEach(fila => {
+          if (!fila.sigla) return;
+
+          const listaArticulos = (fila.articulos || "")
+            .split("|")
+            .map(art => `<li>${art.trim()}</li>`)
+            .join("");
+
+          const colorClase = (fila.color || "").trim().toLowerCase() === "dark" ? "dark" : "magenta";
+
+          const htmlRevista = `
+            <details onclick="registrarClic('${fila.sigla}')">
+              <summary>
+                <div class="badge ${colorClase}">${fila.sigla}</div>
+                <div class="journal-title">${fila.titulo_revista}</div>
+              </summary>
+              <div class="toc-box">
+                <p>Sumario - ${fila.mes}:</p>
+                <ul>${listaArticulos}</ul>
+                <a class="toc-link" href="${fila.enlace}" target="_blank">Ver tabla de contenido completa →</a>
+              </div>
+            </details>
+          `;
+          contenedor.innerHTML += htmlRevista;
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
